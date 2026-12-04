@@ -1,0 +1,25 @@
+services:
+  prometheus:
+    build: ./prometheus
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - ev3net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - ev3net
+
+volumes:
+  grafana_data:
+
+networks:
+  ev3net:
+    external: true
