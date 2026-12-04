@@ -5,3 +5,13 @@ def test_index_responde_200():
     respuesta = cliente.get("/?input=hola")
     assert respuesta.status_code == 200
     assert b"hola" in respuesta.data
+    
+def test_vuln01_xss_se_escapa():
+    r = app.test_client().get('/?input=<script>alert(1)</script>')
+    assert b'<script>' not in r.data
+
+def test_vuln02_cabeceras_seguridad():
+    r = app.test_client().get('/')
+    assert r.headers.get('Content-Security-Policy')
+    assert r.headers.get('X-Content-Type-Options') == 'nosniff'
+    assert r.headers.get('X-Frame-Options') == 'DENY'
