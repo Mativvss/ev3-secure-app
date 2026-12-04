@@ -7,12 +7,12 @@ app = Flask(__name__)
 @app.after_request
 def cabeceras_seguridad(resp):
     # VULN-02 (CWE-693): cabeceras HTTP de seguridad
-    resp.headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'"
+    resp.headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'"
     resp.headers['X-Content-Type-Options'] = 'nosniff'
     resp.headers['X-Frame-Options'] = 'DENY'
     resp.headers['Referrer-Policy'] = 'no-referrer'
     resp.headers['Permissions-Policy'] = 'geolocation=(), camera=(), microphone=()'
-    resp.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
+    resp.headers['Cross-Origin-Embedder-Policy'] = 'require-corp'
     return resp
 
 
