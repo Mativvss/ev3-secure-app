@@ -12,6 +12,7 @@ def cabeceras_seguridad(resp):
     resp.headers['X-Frame-Options'] = 'DENY'
     resp.headers['Referrer-Policy'] = 'no-referrer'
     resp.headers['Permissions-Policy'] = 'geolocation=(), camera=(), microphone=()'
+    resp.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
     resp.headers['Cross-Origin-Embedder-Policy'] = 'require-corp'
     return resp
 
