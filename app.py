@@ -1,13 +1,27 @@
-
 from flask import Flask, request
+from markupsafe import escape
 
 app = Flask(__name__)
 
+
+@app.after_request
+def cabeceras_seguridad(resp):
+    # VULN-02 (CWE-693): cabeceras HTTP de seguridad
+    resp.headers['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'"
+    resp.headers['X-Content-Type-Options'] = 'nosniff'
+    resp.headers['X-Frame-Options'] = 'DENY'
+    resp.headers['Referrer-Policy'] = 'no-referrer'
+    resp.headers['Permissions-Policy'] = 'geolocation=(), camera=(), microphone=()'
+    resp.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
+    return resp
+
+
 @app.route('/')
 def index():
-    # VULNERABILIDAD: La entrada del usuario se inserta directamente en la respuesta HTML sin escapado
     user_input = request.args.get('input', '')
-    return f'<h1>{user_input}</h1>'
+    # VULN-01 (CWE-79): escapar la entrada del usuario antes de insertarla en HTML
+    return f'<h1>{escape(user_input)}</h1>'
+
 
 if __name__ == "__main__":
     app.run()
