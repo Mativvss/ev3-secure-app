@@ -34,6 +34,28 @@ pipeline {
                 }
             }
         }
+                stage('DAST - OWASP ZAP') {
+            options { timeout(time: 20, unit: 'MINUTES') }
+            steps {
+                sh 'docker rm -f app-staging zap-scan || true'
+                sh 'docker run -d --name app-staging --network ev3net ev3-app:${BUILD_NUMBER}'
+                sh 'sleep 5'
+                catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                    sh '''
+                        docker run --name zap-scan --network ev3net zaproxy/zap-stable \
+                          bash -c "mkdir -p /zap/wrk && zap-full-scan.py -t 'http://app-staging:5000/?input=prueba' -m 1 -r zap-report.html -J zap-report.json"
+                    '''
+                }
+                sh 'mkdir -p reports'
+                sh 'docker cp zap-scan:/zap/wrk/zap-report.html reports/zap-report.html || true'
+                sh 'docker cp zap-scan:/zap/wrk/zap-report.json reports/zap-report.json || true'
+            }
+            post {
+                always {
+                    sh 'docker rm -f app-staging zap-scan || true'
+                }
+            }
+        }
         stage('Deploy') {
             when { expression { currentBuild.currentResult == 'SUCCESS' } }
             steps {
@@ -44,7 +66,7 @@ pipeline {
     }
     post {
         always {
-            archiveArtifacts artifacts: 'reports/*.json', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'reports/*', allowEmptyArchive: true
         }
     }
 }
