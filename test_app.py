@@ -15,3 +15,8 @@ def test_vuln02_cabeceras_seguridad():
     assert r.headers.get('Content-Security-Policy')
     assert r.headers.get('X-Content-Type-Options') == 'nosniff'
     assert r.headers.get('X-Frame-Options') == 'DENY'
+
+def test_metrics_expone_contadores():
+    r = app.test_client().get('/metrics')
+    assert r.status_code == 200
+    assert b'http_requests_total' in r.data
